@@ -1,0 +1,16 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Firebase 연결 테스트</title><style>body{font:16px system-ui,sans-serif;background:#15171c;color:#eee;margin:0}main{max-width:580px;margin:40px auto;padding:24px}button,input{font:inherit;padding:12px;margin:5px 0;border-radius:8px;border:1px solid #777}button{cursor:pointer}input{box-sizing:border-box;width:100%}pre{white-space:pre-wrap;overflow-wrap:anywhere}section{border-top:1px solid #555;margin-top:24px;padding-top:16px}</style></head><body><main><h1>Firebase 연결 테스트</h1><p id="status" role="status">Firebase 연결 준비 중…</p><button id="login" disabled>Google 로그인</button> <button id="logout" disabled>로그아웃</button><pre id="identity"></pre><section><h2>데이터 동기화 테스트</h2><input id="note" placeholder="테스트 문구 입력" maxlength="500"><button id="save" disabled>저장</button> <button id="load" disabled>불러오기</button><p id="result" role="status"></p></section></main><script type="module">
+const $=id=>document.getElementById(id);try{
+const base='https://www.gstatic.com/firebasejs/13.4.0/';
+const {initializeApp}=await import(base+'firebase-app.js');
+const {getAuth,GoogleAuthProvider,signInWithPopup,signOut,onAuthStateChanged}=await import(base+'firebase-auth.js');
+const {getFirestore,doc,setDoc,getDocFromServer}=await import(base+'firebase-firestore.js');
+const app=initializeApp({apiKey:'AIzaSyCabUWxknP7i5QFin0_6sCQXA4alnfaR3k',authDomain:'ppgwa0205-3dd59.firebaseapp.com',projectId:'ppgwa0205-3dd59',storageBucket:'ppgwa0205-3dd59.firebasestorage.app',messagingSenderId:'134620569915',appId:'1:134620569915:web:51779c1bf09ad96712971e'});
+const auth=getAuth(app),db=getFirestore(app);let user=null;
+function fail(e){$('result').textContent=e.code==='permission-denied'?'접근 차단: Firestore 보안 규칙 설정이 필요합니다.':String(e.code||e.message);}
+onAuthStateChanged(auth,u=>{user=u;$('status').textContent=u?'Google 로그인 완료':'로그인 대기';$('identity').textContent=u?'UID: '+u.uid:'';$('login').disabled=!!u;$('logout').disabled=!u;$('save').disabled=!u;$('load').disabled=!u;$('note').value='';$('result').textContent='';},fail);
+$('login').onclick=async()=>{try{await signInWithPopup(auth,new GoogleAuthProvider())}catch(e){fail(e)}};
+$('logout').onclick=async()=>{try{await signOut(auth)}catch(e){fail(e)}};
+$('save').onclick=async()=>{if(!user)return;try{await setDoc(doc(db,'users',user.uid,'tests','connection'),{note:$('note').value});$('result').textContent='서버 저장 완료'}catch(e){fail(e)}};
+$('load').onclick=async()=>{if(!user)return;try{const s=await getDocFromServer(doc(db,'users',user.uid,'tests','connection'));$('note').value=s.exists()?s.data().note:'';$('result').textContent=s.exists()?'서버에서 불러오기 완료':'저장된 데이터 없음'}catch(e){fail(e)}};
+}catch(e){$('status').textContent='Firebase 초기화 실패: '+e.message;}
+</script></body></html>
