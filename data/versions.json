@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "defaultVersion": "0.5.5",
+  "legacyVersion": "0.5.5",
+  "versions": {
+    "0.5.5": {
+      "label": "0.5.5",
+      "base": "https://raw.githubusercontent.com/grindinggear/poe2-skilltree-export/bd87e6512c92b868542eddfb1ba4ea8b6dc2da36/",
+      "english": "data.json",
+      "korean": "./passive-ko.json",
+      "geometry": "cad42112:e2812c11:b3a8c7da:9378789d",
+      "builds": "./data/0.5.5/builds.json",
+      "overview": "./passive-tree-overview.svg",
+      "koreanSource": "PoE2DB 0.5",
+      "status": "verified"
+    }
+  }
+}
